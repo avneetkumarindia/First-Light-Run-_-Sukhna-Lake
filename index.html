@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1517">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="First Light Run | Sukhna Lake: Optical glassmorphism running companion with geodesic GPS telemetry, spring-damper physics, dynamic coaching, custom Google Maps routing, milestones, personal bests, and run log.">
+<link rel="icon" href="data:,">
+<title>First Light Run | Sukhna Lake</title>
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS: Optical Glassmorphism & Himachali Mountain Dawn Palette
+   ========================================================================== */
+:root{
+  --bg:#0b1517;
+  --bg-deep:#070e10;
+  --ink:#f4efe6;
+  --dim:#a2b9b5;
+  --sun:#eab063;
+  --sun-d:#cf8e3d;
+  --terra:#cc7d56;
+  --crimson:#9e2a2b;
+  --deodar:#2d6a4f;
+  --moss:#68c9b8;
+  --bad:#e89180;
+  --line:rgba(244,239,230,.12);
+  --line-hi:rgba(234,176,99,.38);
+  --rim-top:rgba(255,250,242,.24);
+  --rim-side:rgba(255,250,242,.08);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,Menlo,monospace;
+  --r:18px;
+  --r-sm:12px;
+  --gap:clamp(14px,3.5vw,34px);
+  --p:0;
+  --ease:cubic-bezier(.22,.82,.28,1);
+  /* Repeating woven Himachali Kullu-patti SVG trim */
+  --patti-stripe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10' viewBox='0 0 36 10'%3E%3Crect width='36' height='10' fill='%230d191c'/%3E%3Cpath d='M0 5L6 1L12 5L6 9Z' fill='%239e2a2b'/%3E%3Cpath d='M4 5L6 3.5L8 5L6 6.5Z' fill='%23eab063'/%3E%3Cpath d='M12 5L18 1L24 5L18 9Z' fill='%232d6a4f'/%3E%3Cpath d='M16 5L18 3.5L20 5L18 6.5Z' fill='%23f4efe6'/%3E%3Cpath d='M24 5L30 1L36 5L30 9Z' fill='%23cc7d56'/%3E%3Cpath d='M28 5L30 3.5L32 5L30 6.5Z' fill='%239e2a2b'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   2. BASE & MULTI-LAYER LUMINOUS AURORA / MIST BACKDROP FOR REFRACTION
+   ========================================================================== */
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{
+  position:relative;
+  background:var(--bg);
+  color:var(--ink);
+  font:400 clamp(15px,.3vw + 14px,17px)/1.58 var(--sans);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-x:hidden;
+}
+
+/* Luminous atmospheric orbs behind glass panels so backdrop-filter refracts real light */
+.aurora-field{
+  position:fixed;inset:0;z-index:-3;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(1200px 640px at 85% -10%,rgba(234,176,99,.18),transparent 60%),
+    radial-gradient(1000px 620px at 10% 25%,rgba(45,106,79,.24),transparent 64%),
+    radial-gradient(960px 580px at 78% 72%,rgba(104,201,184,.14),transparent 62%),
+    radial-gradient(840px 520px at 24% 88%,rgba(158,42,43,.16),transparent 65%),
+    linear-gradient(180deg,#0b1517 0%,#0f1d20 52%,#091214 100%);
+}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(72px);opacity:.55;will-change:transform;
+}
+.orb.o1{
+  width:min(540px,75vw);height:min(540px,75vw);top:-10%;right:-8%;
+  background:radial-gradient(circle,rgba(234,176,99,.42),rgba(204,125,86,.14) 58%,transparent 75%);
+  animation:orbFloat1 24s ease-in-out infinite alternate;
+}
+.orb.o2{
+  width:min(580px,80vw);height:min(580px,80vw);top:24%;left:-14%;
+  background:radial-gradient(circle,rgba(45,106,79,.46),rgba(104,201,184,.16) 60%,transparent 76%);
+  animation:orbFloat2 29s ease-in-out infinite alternate;
+}
+.orb.o3{
+  width:min(480px,70vw);height:min(480px,70vw);bottom:4%;right:8%;
+  background:radial-gradient(circle,rgba(158,42,43,.32),rgba(234,176,99,.12) 55%,transparent 75%);
+  animation:orbFloat3 22s ease-in-out infinite alternate;
+}
+@keyframes orbFloat1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-38px,28px,0) scale(1.08)}}
+@keyframes orbFloat2{0%{transform:translate3d(0,0,0) scale(1.04)}100%{transform:translate3d(42px,-26px,0) scale(.96)}}
+@keyframes orbFloat3{0%{transform:translate3d(0,0,0) scale(.98)}100%{transform:translate3d(-26px,-34px,0) scale(1.06)}}
+
+/* Subtle Himalayan mountain silhouette along bottom viewport */
+.himalaya-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;opacity:.28}
+.himalaya-bg svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max(1240px,100vw);height:auto}
+
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--gap)}
+h2{font:600 clamp(1.55rem,3.6vw,2.35rem)/1.15 var(--serif);letter-spacing:-.015em;margin-bottom:8px}
+h3{font:600 clamp(1.15rem,2.2vw,1.45rem)/1.25 var(--serif)}
+p+p{margin-top:10px}
+:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.dim{color:var(--dim)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* ==========================================================================
+   3. FOUR OPTICAL GLASSMORPHISM TIERS (Specular Rim + Refractive Blur)
+   ========================================================================== */
+/* Tier 1: Frosted Obsidian Glass (Primary Dashboard & Cards) */
+.glass-obsidian{
+  position:relative;
+  background:linear-gradient(155deg,rgba(26,44,48,.66) 0%,rgba(14,25,28,.78) 55%,rgba(11,20,23,.84) 100%);
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 0 var(--rim-top),
+    inset 1px 0 0 0 var(--rim-side),
+    0 22px 48px rgba(3,8,10,.52);
+}
+
+/* Tier 2: Smoked Seafoam Glass (Telemetry Cells, GPS Pill, Cooldown) */
+.glass-seafoam{
+  position:relative;
+  background:linear-gradient(145deg,rgba(104,201,184,.11) 0%,rgba(16,30,33,.64) 65%,rgba(11,21,23,.76) 100%);
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  border:1px solid rgba(104,201,184,.22);
+  box-shadow:
+    inset 0 1px 0 0 rgba(190,245,235,.22),
+    0 10px 26px rgba(3,8,10,.36);
+}
+
+/* Tier 3: Warm Terracotta & Amber Dawn Glass (Active Chips, Toasts, PB Cards) */
+.glass-amber{
+  position:relative;
+  background:linear-gradient(145deg,rgba(234,176,99,.18) 0%,rgba(204,125,86,.12) 48%,rgba(17,28,31,.76) 100%);
+  backdrop-filter:blur(18px) saturate(155%);
+  -webkit-backdrop-filter:blur(18px) saturate(155%);
+  border:1px solid rgba(234,176,99,.38);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255,236,204,.32),
+    0 12px 30px rgba(8,5,2,.42);
+}
+
+/* Tier 4: Crystal Modal Glass (Dialogs, Source Viewer, Victory Celebration) */
+.glass-crystal{
+  background:linear-gradient(160deg,rgba(25,42,46,.82) 0%,rgba(13,23,26,.90) 100%);
+  backdrop-filter:blur(28px) saturate(165%);
+  -webkit-backdrop-filter:blur(28px) saturate(165%);
+  border:1px solid rgba(244,239,230,.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255,250,242,.3),
+    0 28px 70px rgba(2,6,8,.74);
+}
+
+/* Interactive Specular Glare Layer driven by Spring-Damper Physics */
+.tilt-card{
+  transform-style:preserve-3d;
+  transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  will-change:transform;
+}
+.tilt-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:radial-gradient(320px circle at var(--gx,50%) var(--gy,20%),rgba(255,246,230,.14),transparent 68%);
+  opacity:var(--go,0);transition:opacity .35s ease;
+}
+
+/* ==========================================================================
+   4. BUTTONS, CHIPS & WOVEN BORDERS
+   ========================================================================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:.65em 1.25em;
+  font:600 .92rem var(--sans);line-height:1.1;
+  background:linear-gradient(180deg,#f0b96e 0%,var(--sun) 100%);
+  color:#0c1618;border:1px solid rgba(255,238,208,.55);border-radius:var(--r-sm);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(234,176,99,.24);
+  cursor:pointer;text-decoration:none;
+  transition:background .25s var(--ease),border-color .25s var(--ease),transform .2s var(--ease),box-shadow .25s var(--ease);
+}
+.btn:hover:not(:disabled){
+  background:linear-gradient(180deg,var(--sun) 0%,var(--sun-d) 100%);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px rgba(234,176,99,.34);
+}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn.ghost{
+  background:linear-gradient(160deg,rgba(28,46,50,.56),rgba(15,27,30,.68));
+  backdrop-filter:blur(12px) saturate(140%);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,250,242,.14),0 4px 14px rgba(3,8,10,.26);
+}
+.btn.ghost:hover:not(:disabled){border-color:var(--sun);background:rgba(34,56,61,.78)}
+.btn.moss{
+  background:linear-gradient(180deg,#7ad6c6 0%,var(--moss) 100%);
+  color:#081513;border:1px solid rgba(215,255,248,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(104,201,184,.25);
+}
+.btn.moss:hover:not(:disabled){background:#5ab8a7}
+.btn.danger{background:rgba(232,145,128,.08);color:var(--bad);border:1px solid rgba(232,145,128,.35);box-shadow:none}
+.btn.danger:hover:not(:disabled){border-color:var(--bad);background:rgba(232,145,128,.16)}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Woven Kullu-patti double-bordered glass button */
+.btn.patti-btn{
+  border:1px solid rgba(204,125,86,.62);
+  background:linear-gradient(165deg,rgba(30,48,53,.68),rgba(15,26,29,.82));
+  backdrop-filter:blur(14px) saturate(150%);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,244,228,.22),inset 0 0 0 2px rgba(158,42,43,.42),0 8px 20px rgba(4,10,12,.34);
+}
+.btn.patti-btn:hover:not(:disabled){
+  border-color:var(--sun);
+  box-shadow:inset 0 1px 0 rgba(255,244,228,.3),inset 0 0 0 2px rgba(234,176,99,.42),0 10px 24px rgba(204,125,86,.24);
+}
+
+.sm{min-height:40px;padding:.42em .9em;font-size:.84rem}
+.lg{min-height:52px;padding:.78em 1.45em;font-size:1rem}
+.chip{min-height:40px;padding:.4em .88em;font-size:.84rem;border-radius:999px}
+.chip[aria-pressed=true]{
+  background:linear-gradient(180deg,#f0b96e 0%,var(--sun) 100%);
+  color:#0c1618;border-color:rgba(255,238,208,.65);font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 16px rgba(234,176,99,.28);
+}
+
+/* ==========================================================================
+   5. STICKY FROSTED GLASS TOP BAR & LIVE GPS PILL
+   ========================================================================== */
+.bar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:12px;padding:10px var(--gap);
+  background:rgba(12,22,25,.66);
+  backdrop-filter:blur(22px) saturate(165%);
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 8px 28px rgba(3,8,10,.35);
+}
+.bar::after{
+  content:"";position:absolute;left:0;bottom:-1px;height:2.5px;width:calc(var(--p) * 100%);
+  background:linear-gradient(90deg,var(--deodar),var(--crimson),var(--terra),var(--sun));
+  box-shadow:0 0 10px rgba(234,176,99,.45);
+}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.12rem var(--serif);color:var(--ink);text-decoration:none;margin-right:auto}
+.topi-icon{width:40px;height:28px;flex-shrink:0;animation:topiFloat 5s ease-in-out infinite}
+@keyframes topiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.bar nav{display:flex;gap:16px}
+.bar nav a{color:var(--dim);text-decoration:none;font-size:.88rem;padding:6px 6px;border-radius:8px;transition:color .25s ease,background .25s ease}
+.bar nav a:hover{color:var(--sun);background:rgba(255,255,255,.04)}
+@media(max-width:740px){.bar nav{display:none}}
+
+.gps-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  font-size:.78rem;font-weight:600;
+  background:rgba(21,36,39,.62);
+  backdrop-filter:blur(12px) saturate(145%);
+  -webkit-backdrop-filter:blur(12px) saturate(145%);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  color:var(--dim);white-space:nowrap;transition:border-color .3s ease,color .3s ease,background .3s ease;
+}
+.gps-pill .dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--dim);flex-shrink:0}
+.gps-pill.live{border-color:rgba(104,201,184,.55);color:var(--moss);background:rgba(104,201,184,.14)}
+.gps-pill.live .dot{background:var(--moss);box-shadow:0 0 10px var(--moss)}
+.gps-pill.live .dot::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:1.5px solid var(--moss);animation:gpsRipple 2.4s ease-out infinite;
+}
+.gps-pill.wait{border-color:rgba(234,176,99,.55);color:var(--sun);background:rgba(234,176,99,.12)}
+.gps-pill.wait .dot{background:var(--sun);animation:pulseDot 1.3s ease-in-out infinite}
+.gps-pill.err{border-color:rgba(232,145,128,.45);color:var(--bad);background:rgba(232,145,128,.1)}
+.gps-pill.err .dot{background:var(--bad)}
+@keyframes gpsRipple{0%{transform:scale(.7);opacity:.85}100%{transform:scale(2.1);opacity:0}}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ==========================================================================
+   6. HERO BAND & RUNNING COMMAND CENTER
+   ========================================================================== */
+.hero-dash{padding:clamp(18px,3.5vw,34px) 0 clamp(28px,5vw,48px);border-bottom:1px solid var(--line)}
+.hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.hero-kicker{display:flex;flex-direction:column;gap:6px}
+.kicker-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kicker-line span{color:var(--sun);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.peaks-crest{width:54px;height:18px;flex-shrink:0}
+.hero-kicker h1{font:600 clamp(1.6rem,3.6vw,2.4rem)/1.12 var(--serif);letter-spacing:-.015em}
+.hero-kicker h1 .terra{color:var(--terra)}
+
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:clamp(16px,3vw,28px);align-items:stretch}
+@media(max-width:920px){.dash-grid{grid-template-columns:1fr}}
+
+.card{border-radius:var(--r);padding:clamp(18px,3vw,26px)}
+
+/* Kullu patti woven border frame & swaying deodar pine corners */
+.patti-frame{
+  border:8px solid transparent;
+  border-image:var(--patti-stripe) 10 round;
+  box-shadow:0 24px 52px rgba(3,8,10,.55),inset 0 1px 0 rgba(255,244,224,.22);
+}
+.pine-corner{
+  position:absolute;bottom:-6px;width:52px;height:66px;pointer-events:none;z-index:3;opacity:.9;
+  animation:pineLeft 7s ease-in-out infinite alternate;
+}
+.pine-corner.left{left:-8px;transform-origin:bottom left}
+.pine-corner.right{right:-8px;transform-origin:bottom right;animation:pineRight 7s ease-in-out -3.5s infinite alternate}
+@keyframes pineLeft{0%{transform:rotate(-1.5deg)}100%{transform:rotate(1.8deg)}}
+@keyframes pineRight{0%{transform:scaleX(-1) rotate(-1.5deg)}100%{transform:scaleX(-1) rotate(1.8deg)}}
+
+.telemetry-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.mode-switch{
+  display:inline-flex;
+  background:rgba(7,14,16,.66);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line);border-radius:999px;padding:3px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45);
+}
+.mode-switch button{
+  border:0;background:transparent;color:var(--dim);font:600 .8rem var(--sans);
+  padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px;transition:all .25s var(--ease);
+}
+.mode-switch button[aria-pressed=true]{
+  background:linear-gradient(180deg,#f0b96e 0%,var(--sun) 100%);
+  color:#0c1618;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 10px rgba(234,176,99,.28);
+}
+
+.ring-stage{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
+.flank-motif{width:24px;height:96px;flex-shrink:0;opacity:.88}
+@media(max-width:380px){.flank-motif{display:none}}
+
+.ring-wrap{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,3vw,24px);align-items:center;margin:6px 0 16px}
+@media(max-width:580px){.ring-wrap{grid-template-columns:1fr;justify-items:center;text-align:center}}
+
+.ring{
+  --v:0;position:relative;width:min(238px,64vw);aspect-ratio:1;border-radius:50%;
+  display:grid;place-content:center;text-align:center;
+  background:conic-gradient(from -90deg,var(--moss) 0%,var(--terra) calc(var(--v) * .5%),var(--sun) calc(var(--v) * 1%),rgba(42,65,70,.38) 0);
+  box-shadow:0 0 0 1px rgba(234,176,99,.28),inset 0 0 28px rgba(5,11,13,.65);
+  transition:box-shadow .6s ease;
+}
+.ring::before{
+  content:"";position:absolute;inset:18px;border-radius:50%;z-index:1;
+  background:radial-gradient(circle at 50% 28%,rgba(31,52,57,.88),rgba(13,24,27,.94));
+  box-shadow:inset 0 1px 0 rgba(255,250,242,.22),0 4px 16px rgba(0,0,0,.45);
+}
+.ring-mandala{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);z-index:2;pointer-events:none}
+.ring>*:not(.ring-mandala){position:relative;z-index:3}
+.ring.on{
+  animation:ringBreath 3.6s ease-in-out infinite;
+  box-shadow:0 0 36px rgba(104,201,184,.22),0 0 24px rgba(234,176,99,.24),0 0 0 1px rgba(234,176,99,.48);
+}
+@keyframes ringBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.016)}}
+
+.time{font:400 clamp(2.1rem,5vw,2.9rem)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.goal-sub{font-size:.8rem;color:var(--dim);margin-top:5px}
+.phase-badge{
+  display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;
+  font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(104,201,184,.16);color:var(--moss);border:1px solid rgba(104,201,184,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+/* 4-METRIC GLASS TELEMETRY GRID WITH WOVEN TRIMS */
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.m-box{
+  position:relative;overflow:hidden;border-radius:var(--r-sm);
+  padding:12px 14px;text-align:left;
+  background:linear-gradient(155deg,rgba(24,42,46,.62),rgba(11,21,23,.78));
+  backdrop-filter:blur(14px) saturate(145%);
+  -webkit-backdrop-filter:blur(14px) saturate(145%);
+  border:1px solid rgba(244,239,230,.12);
+  box-shadow:inset 0 1px 0 rgba(255,250,242,.18),0 8px 20px rgba(3,8,10,.3);
+  transition:border-color .35s ease,background .35s ease,transform .25s var(--ease);
+}
+.m-box::before,.m-box::after{
+  content:"";position:absolute;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--crimson),var(--terra),var(--deodar),var(--sun));
+  opacity:.78;
+}
+.m-box::before{top:0}
+.m-box::after{bottom:0;opacity:.42}
+.m-box:hover{border-color:var(--terra);transform:translateY(-1px)}
+.m-box.active{
+  border-color:rgba(104,201,184,.55);
+  background:linear-gradient(155deg,rgba(104,201,184,.16),rgba(13,24,27,.8));
+}
+.m-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sun);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.m-val{font:500 clamp(1.3rem,2.9vw,1.8rem)/1.15 var(--mono);font-variant-numeric:tabular-nums;margin-top:4px;color:var(--ink)}
+.m-unit{font-size:.75rem;color:var(--dim);margin-top:2px}
+
+/* Live Geodesic Pace / Speed Sparkline Strip */
+.spark-strip{
+  margin-top:12px;padding:10px 14px;border-radius:var(--r-sm);
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+}
+.spark-meta{font-size:.75rem;color:var(--dim);line-height:1.3}
+.spark-meta b{display:block;color:var(--ink);font-size:.82rem}
+.spark-svg{width:100%;height:34px;overflow:visible}
+
+.goals-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.ctl-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.ctl-row .btn{flex:1 1 135px;max-width:220px}
+
+/* ==========================================================================
+   7. COACH & MILESTONES PANEL
+   ========================================================================== */
+.coach-card{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.coach-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.coach-tag{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sun)}
+.coach-quote{
+  font:italic 500 clamp(1.25rem,2.6vw,1.85rem)/1.28 var(--serif);
+  color:var(--ink);min-height:4.6em;display:flex;align-items:center;
+}
+.coach-card.pulse .coach-quote{animation:quoteIn .55s var(--ease) both}
+@keyframes quoteIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+
+.cue-strip{
+  border-left:3px solid var(--moss);
+  border-radius:var(--r-sm);padding:12px 14px;font-size:.86rem;color:var(--dim);
+}
+.cue-strip b{color:var(--ink);font-weight:600}
+
+.milestones{border-top:1px solid var(--line);padding-top:14px}
+.ms-head{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--dim);margin-bottom:10px}
+.ms-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.ms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ms-item{
+  background:rgba(10,19,21,.56);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:9px 10px;text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:border-color .35s ease,background .35s ease,transform .25s var(--ease);
+}
+.ms-item b{display:block;font:600 .95rem var(--mono);color:var(--ink)}
+.ms-item span{display:block;font-size:.72rem;color:var(--dim);margin-top:2px}
+.ms-item.hit{
+  border-color:rgba(104,201,184,.58);
+  background:linear-gradient(155deg,rgba(104,201,184,.2),rgba(14,27,29,.76));
+  box-shadow:inset 0 1px 0 rgba(210,255,246,.28),0 6px 16px rgba(104,201,184,.16);
+}
+.ms-item.hit b{color:var(--moss)}
+
+/* ==========================================================================
+   8. GOOGLE MAPS ROUTE SECTION (#route)
+   ========================================================================== */
+.route{padding:clamp(34px,6vw,64px) 0;border-bottom:1px solid var(--line)}
+.route-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin:14px 0 12px}
+label{display:grid;gap:6px;font-size:.83rem;color:var(--dim)}
+input{
+  width:100%;min-height:44px;padding:.6em .85em;
+  font:400 .92rem var(--sans);color:var(--ink);
+  background:rgba(10,19,22,.68);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.35);
+  transition:border-color .25s ease,box-shadow .25s ease;
+}
+input:focus{border-color:var(--sun);box-shadow:0 0 0 3px rgba(234,176,99,.16)}
+input[aria-invalid=true]{border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.gps-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  border-radius:var(--r-sm);padding:11px 14px;font-size:.84rem;margin-bottom:8px;
+}
+.gps-readout{display:flex;flex-wrap:wrap;gap:14px;color:var(--dim)}
+.gps-readout b{color:var(--ink);font-weight:600}
+
+.progress-strip{
+  display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:.82rem;color:var(--dim);
+}
+.prog-track{
+  flex:1;height:8px;background:rgba(10,19,21,.72);border-radius:999px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);
+}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--deodar),var(--moss),var(--sun));transition:width .35s var(--ease)}
+
+.hint{min-height:1.4em;color:var(--dim);font-size:.86rem;margin-bottom:14px}
+.hint.bad{color:var(--bad)}
+
+.mapbox{
+  position:relative;height:clamp(340px,64vh,600px);
+  background:rgba(15,27,30,.75);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-overlay{
+  position:absolute;top:12px;right:12px;z-index:4;
+  display:flex;gap:6px;
+  background:rgba(12,22,25,.72);padding:5px;
+  border:1px solid rgba(255,250,242,.18);border-radius:999px;
+  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 26px rgba(0,0,0,.42);
+}
+.skel,.err{position:absolute;inset:0;z-index:3;display:grid;place-content:center;gap:12px;text-align:center;padding:20px}
+.skel{
+  background:linear-gradient(90deg,rgba(15,27,30,.85) 0,rgba(28,48,53,.9) 50%,rgba(15,27,30,.85) 100%);
+  background-size:200% 100%;animation:shimmer 1.6s linear infinite;color:var(--dim);
+}
+@keyframes shimmer{to{background-position:-200% 0}}
+.err{background:rgba(15,27,30,.92);backdrop-filter:blur(16px)}
+
+/* ==========================================================================
+   9. PERSONAL BESTS, ACHIEVEMENTS & RUN LOG (#records)
+   ========================================================================== */
+.records-sec{padding:clamp(38px,6vw,72px) 0;border-bottom:1px solid var(--line)}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.pb-card{border-radius:var(--r-sm);padding:15px 17px}
+.pb-card small{display:block;font-size:.73rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sun)}
+.pb-card strong{display:block;font:600 clamp(1.35rem,2.6vw,1.8rem)/1.2 var(--mono);color:var(--ink);margin:4px 0 2px}
+.pb-card span{display:block;font-size:.78rem;color:var(--dim)}
+
+.badges-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 24px}
+.badge-pill{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(12,22,25,.58);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:10px 12px;opacity:.58;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:opacity .3s ease,border-color .3s ease,background .3s ease,transform .25s var(--ease);
+}
+.badge-pill.unlocked{
+  opacity:1;border-color:rgba(234,176,99,.55);
+  background:linear-gradient(145deg,rgba(234,176,99,.16),rgba(17,29,32,.76));
+  box-shadow:inset 0 1px 0 rgba(255,240,210,.26),0 8px 20px rgba(8,5,2,.32);
+}
+.badge-icon{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;
+  background:rgba(255,255,255,.08);color:var(--dim);font-weight:700;font-size:.82rem;
+}
+.badge-pill.unlocked .badge-icon{background:var(--sun);color:#0c1618}
+.badge-pill b{display:block;font-size:.86rem;color:var(--ink)}
+.badge-pill span{display:block;font-size:.74rem;color:var(--dim)}
+
+.log-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.runs{list-style:none;padding:0;margin-top:12px}
+.runs li{
+  display:grid;grid-template-columns:1.3fr auto auto auto auto;gap:12px;align-items:center;
+  padding:13px 14px;margin-bottom:8px;border-radius:var(--r-sm);font-size:.9rem;
+  background:rgba(16,29,32,.56);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+}
+@media(max-width:680px){.runs li{grid-template-columns:1fr auto;gap:6px 12px}}
+.runs b{font:500 1.05rem var(--mono);color:var(--sun)}
+.pill-tag{
+  padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:600;
+  background:rgba(104,201,184,.14);color:var(--moss);border:1px solid rgba(104,201,184,.38);
+}
+.empty{
+  padding:22px;border:1px dashed rgba(244,239,230,.22);border-radius:var(--r-sm);
+  color:var(--dim);margin-top:12px;background:rgba(16,29,32,.46);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+
+/* ==========================================================================
+   10. CARE TIMELINE (#care) & 4-6 COOLDOWN BREATHING ORB
+   ========================================================================== */
+.careS{padding:clamp(38px,6vw,72px) 0;border-bottom:1px solid var(--line)}
+.care-split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap);align-items:start}
+@media(max-width:820px){.care-split{grid-template-columns:1fr}}
+.sticky{position:sticky;top:76px}
+@media(max-width:820px){.sticky{position:static}}
+.weight-box{margin-top:18px;padding:15px;border-radius:var(--r-sm)}
+
+.steps{list-style:none;padding:0}
+.steps li{display:grid;grid-template-columns:9rem 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.steps b{font:600 1.05rem var(--serif);color:var(--sun)}
+@media(max-width:520px){.steps li{grid-template-columns:1fr;gap:4px}}
+
+.calm{padding:clamp(42px,7vw,78px) var(--gap);text-align:center}
+.breath{
+  width:min(220px,56vw);aspect-ratio:1;margin:24px auto;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,rgba(190,250,240,.34),rgba(104,201,184,.18) 52%,rgba(45,106,79,.28) 100%);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1.5px solid rgba(145,235,220,.55);
+  box-shadow:inset 0 2px 6px rgba(255,255,255,.32),0 14px 36px rgba(104,201,184,.18);
+  color:var(--ink);display:grid;place-items:center;font:600 1.1rem var(--serif);
+  transform:scale(.68);
+}
+.breath.on{animation:breathe46 10s var(--ease) infinite}
+@keyframes breathe46{
+  0%{transform:scale(.68);box-shadow:inset 0 2px 6px rgba(255,255,255,.32),0 0 0 rgba(104,201,184,0)}
+  40%{transform:scale(1);box-shadow:inset 0 2px 10px rgba(255,255,255,.45),0 0 46px rgba(104,201,184,.34)}
+  100%{transform:scale(.68);box-shadow:inset 0 2px 6px rgba(255,255,255,.32),0 0 0 rgba(104,201,184,0)}
+}
+
+/* ==========================================================================
+   11. FOOTER, TOAST & CRYSTAL MODALS
+   ========================================================================== */
+footer{padding:48px var(--gap) 52px;text-align:center;border-top:1px solid var(--line)}
+.legal{display:flex;gap:20px;justify-content:center;margin-bottom:24px}
+.link{background:none;border:0;color:var(--dim);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px}
+.link:hover{color:var(--sun)}
+
+.sig{
+  position:relative;overflow:hidden;max-width:660px;margin:0 auto;padding:26px 20px;
+  border-radius:var(--r);
+}
+.sig::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(190px circle at var(--mx,50%) var(--my,50%),rgba(234,176,99,.22),transparent 70%);
+  opacity:0;transition:opacity .6s ease;pointer-events:none;
+}
+.sig:hover::before{opacity:1}
+.sig>*{position:relative;z-index:1}
+.by{font-size:.8rem;letter-spacing:.12em}
+.yr{margin-top:6px;color:var(--dim);font-size:.75rem;letter-spacing:.2em}
+.whisper{margin-top:12px;opacity:.72;font:italic 400 .94rem var(--serif)}
+
+.toast{
+  position:fixed;right:18px;bottom:18px;z-index:50;
+  max-width:min(380px,calc(100vw - 36px));
+  display:flex;align-items:flex-start;gap:12px;
+  border-radius:var(--r-sm);padding:12px 14px;
+  transform:translateY(120%);opacity:0;pointer-events:none;
+  transition:transform .4s var(--ease),opacity .4s ease;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-badge{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;
+  background:var(--sun);color:#0c1618;font-weight:700;
+}
+
+dialog{
+  width:min(900px,94vw);max-height:90vh;margin:auto;padding:0;
+  color:var(--ink);border-radius:var(--r);text-align:left;
+}
+dialog::backdrop{background:rgba(4,9,11,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog[open]{animation:fadeIn .28s var(--ease) both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.dh h3{font:600 1.15rem var(--serif)}
+.db{padding:18px;overflow:auto;max-height:calc(90vh - 64px)}
+.db h4{font:600 1.02rem var(--serif);margin:14px 0 4px;color:var(--sun)}
+
+.victory-hero{border-radius:var(--r-sm);padding:16px;margin-bottom:14px}
+.pb-banner{
+  display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;
+  background:var(--sun);color:#0c1618;font-size:.74rem;font-weight:700;letter-spacing:.06em;
+}
+.v-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.v-cell{
+  background:rgba(9,17,19,.66);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.v-cell span{display:block;font-size:.72rem;text-transform:uppercase;color:var(--dim)}
+.v-cell b{display:block;font:600 1.2rem var(--mono);color:var(--ink);margin-top:2px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stats div{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 12px;background:rgba(9,17,19,.66)}
+.stats dt{font-size:.76rem;color:var(--dim)}
+.stats dd{font:500 1.25rem var(--mono)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+#say{color:var(--moss);font-size:.88rem}
+.code{
+  max-height:48vh;overflow:auto;padding:10px 0;
+  background:rgba(7,14,16,.84);border:1px solid var(--line);border-radius:var(--r-sm);
+  font:12.5px/1.55 var(--mono);white-space:pre;tab-size:2;
+}
+.code div{padding-right:14px}
+.code div::before{
+  content:attr(data-n);display:inline-block;width:4.4ch;margin-right:1.2ch;
+  text-align:right;color:#5b7378;-webkit-user-select:none;user-select:none;
+}
+.code .c{color:#7da893;font-style:italic}
+
+@media(prefers-reduced-motion:reduce){
+  *,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Luminous Dawn Aurora Orbs for True Optical Glass Refraction -->
+<div class="aurora-field" aria-hidden="true">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+
+<!-- Subtle Himalayan Mountain Backdrop -->
+<div class="himalaya-bg" aria-hidden="true">
+  <svg viewBox="0 0 1440 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 300L150 185L280 245L440 125L595 220L740 88L905 208L1070 118L1230 212L1360 150L1440 202V300H0Z" fill="#182b30"/>
+    <path d="M740 88L685 142L716 135L740 154L765 133L795 142L740 88Z" fill="#f4efe6" fill-opacity=".22"/>
+    <path d="M440 125L398 164L422 158L440 172L460 157L482 164L440 125Z" fill="#f4efe6" fill-opacity=".16"/>
+    <path d="M0 300L200 220L380 272L555 182L735 262L935 178L1140 258L1320 198L1440 242V300H0Z" fill="#091214"/>
+  </svg>
+</div>
+
+<!-- Top Frosted Glass Navigation Bar -->
+<header class="bar">
+  <a class="brand" href="#top">
+    <!-- Custom Himachali Kullu Topi Emblem -->
+    <svg class="topi-icon" viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="32" cy="11" rx="25" ry="7" fill="#e5dfd1" stroke="#8a8276" stroke-width="1.5"/>
+      <path d="M7 11C7 11 6 28 8 33C14 37 50 37 56 33C58 28 57 11 57 11C50 16 14 16 7 11Z" fill="#3a2321" stroke="#cc7d56" stroke-width="1.4"/>
+      <path d="M7.5 18C16 22 48 22 56.5 18L56 28C48 32 16 32 8 28L7.5 18Z" fill="#9e2a2b"/>
+      <path d="M12 23L16 19.5L20 23L16 26.5L12 23ZM24 23.5L28 20L32 23.5L28 27L24 23.5ZM36 23.5L40 20L44 23.5L40 27L36 23.5ZM48 23L52 19.5L55 23L52 26.5L48 23Z" fill="#eab063"/>
+      <circle cx="16" cy="23" r="1.4" fill="#2d6a4f"/>
+      <circle cx="28" cy="23.5" r="1.4" fill="#f4efe6"/>
+      <circle cx="40" cy="23.5" r="1.4" fill="#2d6a4f"/>
+    </svg>
+    <span>First Light Run</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#start">Run</a>
+    <a href="#route">Route Map</a>
+    <a href="#records">Records</a>
+    <a href="#care">Care</a>
+  </nav>
+  <span class="gps-pill" id="gpsPill" title="Live GPS status"><span class="dot"></span><span id="gpsPillTxt">GPS Standby</span></span>
+  <button class="btn ghost sm" type="button" data-open="src">View Source Code</button>
+</header>
+
+<main id="top">
+  <!-- Hero & Optical Glass Running Command Center -->
+  <section id="start" class="hero-dash">
+    <div class="wrap">
+      <div class="hero-top">
+        <div class="hero-kicker">
+          <div class="kicker-line">
+            <span>SUKHNA LAKE &bull; SECTOR 1, CHANDIGARH</span>
+            <!-- Golden Himalayan Peaks Crest -->
+            <svg class="peaks-crest" viewBox="0 0 90 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4 25L22 9L34 20L46 4L60 20L71 10L86 25H4Z" stroke="#eab063" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M46 4L40 12L44 11L46 14L49 11L52 12L46 4Z" fill="#eab063"/>
+              <path d="M22 9L18 14L22 13L25 15L22 9ZM71 10L68 15L71 14L75 15L71 10Z" fill="#cc7d56"/>
+              <line x1="2" y1="25" x2="88" y2="25" stroke="#cc7d56" stroke-width="1.2" stroke-dasharray="3 2"/>
+            </svg>
+          </div>
+          <h1>Own the <span class="terra">kilometre</span> in <span class="terra">front of</span> you.</h1>
+        </div>
+        <div class="row">
+          <button type="button" class="btn ghost patti-btn sm" id="gpsToggle" aria-pressed="false">Enable Live GPS</button>
+          <a class="btn ghost patti-btn sm" href="#route">Route Map</a>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Primary Frosted Obsidian Glass Tracker Card with Kullu Patti Frame -->
+        <div class="card glass-obsidian patti-frame tilt-card" data-tilt>
+          <!-- Swaying Deodar Pine Sprig Accents -->
+          <svg class="pine-corner left" viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10 76C16 54 24 32 34 10" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round"/>
+            <path d="M14 64L4 54M15 62L28 56M19 50L7 39M20 48L35 42M24 36L13 25M25 34L40 28M29 22L20 12M30 20L43 15" stroke="#458f6e" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16 58L6 48M22 43L10 32M27 28L17 18" stroke="#85bfa1" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+          <svg class="pine-corner right" viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10 76C16 54 24 32 34 10" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round"/>
+            <path d="M14 64L4 54M15 62L28 56M19 50L7 39M20 48L35 42M24 36L13 25M25 34L40 28M29 22L20 12M30 20L43 15" stroke="#458f6e" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16 58L6 48M22 43L10 32M27 28L17 18" stroke="#85bfa1" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+
+          <div class="telemetry-head">
+            <div class="mode-switch" role="group" aria-label="Goal mode">
+              <button type="button" id="modeTime" aria-pressed="true">Time Goal</button>
+              <button type="button" id="modeDist" aria-pressed="false">Distance Goal</button>
+            </div>
+            <span class="dim mono" id="gpsAccLabel" style="font-size:.8rem">GPS standby &bull; timer ready</span>
+          </div>
+
+          <div class="ring-wrap">
+            <div class="ring-stage">
+              <svg class="flank-motif" viewBox="0 0 28 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M14 4L24 22L14 40L4 22L14 4Z" stroke="#eab063" stroke-width="1.3" fill="#2d6a4f" fill-opacity=".45"/>
+                <path d="M14 13L19 22L14 31L9 22L14 13Z" fill="#cc7d56"/>
+                <path d="M14 37L25 55L14 73L3 55L14 37Z" stroke="#eab063" stroke-width="1.4" fill="#9e2a2b" fill-opacity=".6"/>
+                <path d="M14 46L20 55L14 64L8 55L14 46Z" fill="#eab063"/>
+                <path d="M14 70L24 88L14 106L4 88L14 70Z" stroke="#eab063" stroke-width="1.3" fill="#2d6a4f" fill-opacity=".45"/>
+                <path d="M14 79L19 88L14 97L9 88L14 79Z" fill="#cc7d56"/>
+              </svg>
+
+              <div class="ring" id="ring">
+                <!-- Woven Snow-Peak Himalayan Mandala Ring -->
+                <svg class="ring-mandala" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <circle cx="120" cy="120" r="115" stroke="#cc7d56" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <circle cx="120" cy="120" r="109" stroke="#9e2a2b" stroke-width="3.5" stroke-dasharray="8 6"/>
+                  <circle cx="120" cy="120" r="103" stroke="#2d6a4f" stroke-width="2" stroke-dasharray="5 4"/>
+                  <circle cx="120" cy="120" r="97" stroke="#eab063" stroke-width="1" stroke-opacity=".65"/>
+                  <path d="M88 32L106 16L114 23L122 11L132 23L140 16L154 32" stroke="#f4efe6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M122 11L117 18L122 16.5L127 18L122 11Z" fill="#f4efe6"/>
+                  <path d="M106 16L102 21L106 20L110 21L106 16ZM140 16L136 21L140 20L144 21L140 16Z" fill="#eab063"/>
+                </svg>
+                <div class="time" id="time" role="timer" aria-live="off">00:00</div>
+                <div class="goal-sub" id="goalL">Goal: 20 min</div>
+                <div><span class="phase-badge" id="phaseBadge">READY</span></div>
+              </div>
+
+              <svg class="flank-motif" viewBox="0 0 28 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M14 4L24 22L14 40L4 22L14 4Z" stroke="#eab063" stroke-width="1.3" fill="#2d6a4f" fill-opacity=".45"/>
+                <path d="M14 13L19 22L14 31L9 22L14 13Z" fill="#cc7d56"/>
+                <path d="M14 37L25 55L14 73L3 55L14 37Z" stroke="#eab063" stroke-width="1.4" fill="#9e2a2b" fill-opacity=".6"/>
+                <path d="M14 46L20 55L14 64L8 55L14 46Z" fill="#eab063"/>
+                <path d="M14 70L24 88L14 106L4 88L14 70Z" stroke="#eab063" stroke-width="1.3" fill="#2d6a4f" fill-opacity=".45"/>
+                <path d="M14 79L19 88L14 97L9 88L14 79Z" fill="#cc7d56"/>
+              </svg>
+            </div>
+
+            <!-- 4-Card Glass Telemetry Grid with Woven Top/Bottom Trims -->
+            <div class="metrics" aria-label="Live running telemetry">
+              <div class="m-box" id="boxDist">
+                <div class="m-lbl"><span>Distance</span><span>km</span></div>
+                <div class="m-val" id="mDist">0.00</div>
+                <div class="m-unit" id="mDistSub">GPS standby</div>
+              </div>
+              <div class="m-box" id="boxPace">
+                <div class="m-lbl"><span>Avg Pace</span><span>min/km</span></div>
+                <div class="m-val" id="mPace">--:--</div>
+                <div class="m-unit" id="mPaceSub">awaiting GPS movement</div>
+              </div>
+              <div class="m-box" id="boxSpeed">
+                <div class="m-lbl"><span>Avg Speed</span><span>km/h</span></div>
+                <div class="m-val" id="mSpeed">0.0</div>
+                <div class="m-unit" id="mSpeedSub">real GPS speed</div>
+              </div>
+              <div class="m-box" id="boxCal">
+                <div class="m-lbl"><span>Calories</span><span>kcal</span></div>
+                <div class="m-val" id="mCal">0</div>
+                <div class="m-unit" id="mCalSub">at 70 kg (ACSM)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Geodesic Speed & Effort Sparkline -->
+          <div class="spark-strip glass-seafoam">
+            <div class="spark-meta">
+              <b id="emaSpeedVal">0.0 km/h</b>
+              <span>EMA instant speed</span>
+            </div>
+            <svg class="spark-svg" id="sparkSvg" viewBox="0 0 240 34" preserveAspectRatio="none" aria-label="Live GPS speed trend">
+              <defs>
+                <linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#68c9b8"/>
+                  <stop offset="60%" stop-color="#cc7d56"/>
+                  <stop offset="100%" stop-color="#eab063"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="28" x2="240" y2="28" stroke="rgba(244,239,230,0.12)" stroke-dasharray="3 3"/>
+              <polyline id="sparkLine" fill="none" stroke="url(#sparkGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="0,28 240,28"/>
+            </svg>
+            <div class="spark-meta" style="text-align:right">
+              <b id="fixesCount">0 pts</b>
+              <span>WGS84 fixes</span>
+            </div>
+          </div>
+
+          <!-- Time & Distance Goal Presets -->
+          <div class="goals-row" id="timeGoals" role="group" aria-label="Time goal presets">
+            <button type="button" class="btn ghost chip" data-min="10" aria-pressed="false">10 min</button>
+            <button type="button" class="btn ghost chip" data-min="20" aria-pressed="true">20 min</button>
+            <button type="button" class="btn ghost chip" data-min="30" aria-pressed="false">30 min</button>
+            <button type="button" class="btn ghost chip" data-min="45" aria-pressed="false">45 min</button>
+          </div>
+          <div class="goals-row" id="distGoals" role="group" aria-label="Distance goal presets" hidden>
+            <button type="button" class="btn ghost chip" data-km="1" aria-pressed="false">1 km</button>
+            <button type="button" class="btn ghost chip" data-km="2" aria-pressed="false">2 km</button>
+            <button type="button" class="btn ghost chip" data-km="5" aria-pressed="true">5 km</button>
+            <button type="button" class="btn ghost chip" data-km="10" aria-pressed="false">10 km</button>
+          </div>
+
+          <!-- Primary Run Controls -->
+          <div class="ctl-row">
+            <button type="button" class="btn lg" id="go">Start</button>
+            <button type="button" class="btn moss lg" id="fin" disabled>Finish &amp; Save</button>
+            <button type="button" class="btn ghost lg" id="rst">Reset</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Motivational Coach & Milestones (Frosted Obsidian Glass) -->
+        <div class="card glass-obsidian coach-card tilt-card" data-tilt id="nBox">
+          <div>
+            <div class="coach-head">
+              <span class="coach-tag" id="nTag">Before You Start</span>
+              <button type="button" class="btn ghost sm" id="nextQuote" title="Cycle coaching line">Next cue</button>
+            </div>
+            <blockquote class="coach-quote" id="nText" aria-live="polite">
+              You can stop. Nobody is forcing you. But remember why you started.
+            </blockquote>
+          </div>
+
+          <div class="cue-strip glass-seafoam">
+            <b id="cueLabel">Form &amp; Hydration:</b>
+            <span id="nCare">Drink a glass of water before stepping out. Unclench shoulders and keep an easy stride.</span>
+          </div>
+
+          <div class="milestones">
+            <div class="ms-head">
+              <span>Distance Milestones (GPS)</span>
+              <span class="mono" id="msCount">0 / 4 unlocked</span>
+            </div>
+            <div class="ms-grid">
+              <div class="ms-item" data-ms="0.5"><b>500 m</b><span>First push</span></div>
+              <div class="ms-item" data-ms="1"><b>1 km</b><span>First km</span></div>
+              <div class="ms-item" data-ms="2"><b>2 km</b><span>Rhythm set</span></div>
+              <div class="ms-item" data-ms="5"><b>5 km</b><span>Lake milestone</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google Maps Route Section (#route) -->
+  <section id="route" class="route">
+    <div class="wrap">
+      <div class="route-head">
+        <div>
+          <h2>Sukhna Lake Route &amp; Live GPS</h2>
+          <p class="dim">Default route from PRX6+38V Club Parking to Sukhna Lake. Edit locations, switch views, or track your live coordinates.</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn ghost sm" id="centerGpsBtn">Center on My GPS</button>
+          <button type="button" class="btn ghost sm" id="resetDefaultRoute">Default Route</button>
+        </div>
+      </div>
+
+      <form class="plan" id="plan" novalidate>
+        <label>Start
+          <input id="from" maxlength="200" autocomplete="off" value="PRX6+38V Club Parking, Sector 1, Chandigarh, 160001">
+        </label>
+        <label>Destination
+          <input id="to" maxlength="200" autocomplete="off" value="Sukhna Lake, Sector 1, Chandigarh, 160001">
+        </label>
+        <div class="row" role="group" aria-label="Travel mode">
+          <button type="button" class="btn ghost chip" data-m="w" aria-pressed="true">Run / Walk</button>
+          <button type="button" class="btn ghost chip" data-m="b" aria-pressed="false">Cycle</button>
+          <button type="button" class="btn ghost chip" data-m="d" aria-pressed="false">Drive</button>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn sm">Update route</button>
+          <button type="button" class="btn ghost sm" id="swap">Swap</button>
+          <button type="button" class="btn ghost sm" id="here">Use my location</button>
+          <button type="button" class="btn ghost sm" id="open">Open in Google Maps</button>
+        </div>
+      </form>
+
+      <div class="gps-bar glass-seafoam" aria-live="polite">
+        <div class="gps-readout">
+          <span>GPS Status: <b id="gpsDetailStatus">Standby (tap Enable Live GPS to track movement)</b></span>
+          <span id="gpsCoordWrap" hidden>Position: <b id="gpsCoords" class="mono">--</b></span>
+          <span id="gpsAccWrap" hidden>Accuracy: <b id="gpsAccVal" class="mono">--</b></span>
+        </div>
+        <button type="button" class="btn ghost sm" id="copyCoords" hidden>Copy Coords</button>
+      </div>
+
+      <div class="progress-strip">
+        <span id="routeProgLabel">Goal progress: 0%</span>
+        <div class="prog-track" aria-hidden="true"><div class="prog-fill" id="routeProgFill"></div></div>
+      </div>
+
+      <p class="hint" id="hint" role="status"></p>
+    </div>
+
+    <div class="mapbox">
+      <div class="map-overlay" role="group" aria-label="Map view">
+        <button type="button" class="btn ghost sm chip" data-layer="m" aria-pressed="true">Map</button>
+        <button type="button" class="btn ghost sm chip" data-layer="k" aria-pressed="false">Satellite</button>
+      </div>
+      <div id="frame"></div>
+      <div class="skel" id="skel"><p>Loading your Chandigarh route. The map arrives in a moment.</p></div>
+      <div class="err" id="err" hidden>
+        <p>The map needs an internet connection. Your live GPS tracker, timer, and run log still work offline.</p>
+        <p><button type="button" class="btn sm" id="retry">Try again</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Personal Bests, Achievements & Run Log (#records) -->
+  <section id="records" class="wrap records-sec">
+    <h2>Personal Bests &amp; Achievements</h2>
+    <p class="dim">Every completed run updates your local records. Come back tomorrow and beat one mark.</p>
+
+    <div class="pb-grid" aria-label="Personal bests">
+      <div class="pb-card glass-amber">
+        <small>Longest Run (Time)</small>
+        <strong id="pbTime">00:00</strong>
+        <span id="pbTimeSub">No runs recorded yet</span>
+      </div>
+      <div class="pb-card glass-amber">
+        <small>Longest GPS Distance</small>
+        <strong id="pbDist">0.00 km</strong>
+        <span id="pbDistSub">Enable GPS on your next run</span>
+      </div>
+      <div class="pb-card glass-amber">
+        <small>Fastest Pace (&ge;0.5 km)</small>
+        <strong id="pbPace">--:-- /km</strong>
+        <span id="pbPaceSub">Requires 500 m+ GPS track</span>
+      </div>
+      <div class="pb-card glass-amber">
+        <small>Cumulative Distance</small>
+        <strong id="pbTotal">0.00 km</strong>
+        <span id="pbTotalSub">0 runs &bull; 0 min</span>
+      </div>
+    </div>
+
+    <div class="badges-row" id="badgesRow" aria-label="Runner achievements"></div>
+
+    <div class="log-head">
+      <div>
+        <h3>Your log</h3>
+        <p class="dim" id="sum">Saved locally in this browser.</p>
+      </div>
+      <button type="button" class="btn danger sm" id="clear" hidden>Clear log</button>
+    </div>
+    <ul class="runs" id="runs"></ul>
+    <p class="empty" id="empty">No runs saved yet. Press Start above, put in the work, and tap <b>Finish &amp; Save</b> to record your first run.</p>
+  </section>
+
+  <!-- The Unglamorous Part (#care) -->
+  <section id="care" class="wrap careS">
+    <div class="care-split">
+      <div class="sticky">
+        <h2>The unglamorous part</h2>
+        <p class="dim">Most people will read this list and begin tomorrow. Tomorrow has a long record of not arriving. The rare ones start with the quiet habits.</p>
+        <div class="weight-box glass-obsidian">
+          <label>Body weight for ACSM calorie math (kg)
+            <input type="number" id="userWeight" min="30" max="200" step="1" value="70">
+          </label>
+          <p class="dim" style="font-size:.76rem;margin-top:6px">Stored locally on your device for metabolic kcal calculation.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><b>The night before</b><span>Sleep seven hours. Your run begins when you switch off the light, and nobody sees that kilometre.</span></li>
+        <li><b>Before you leave</b><span>Drink a glass of water. Thirst arrives late and arrives loud.</span></li>
+        <li><b>First two minutes</b><span>Walk briskly, then ease into a jog. Skipping this saves two minutes and costs a week.</span></li>
+        <li><b>On the road</b><span>Keep a pace where you can speak a full sentence. Strong is quiet. Watch the traffic and the footing.</span></li>
+        <li><b>When you stop</b><span>Walk until your breath is yours again, then stretch, then sip water. Hurry nothing here.</span></li>
+        <li><b>Any time</b><span>Sharp pain, dizziness or tightness in the chest means stop and get help. No pace is worth it.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4s In / 6s Out Glass Breathing Cooldown -->
+  <section class="calm">
+    <h2>Two minutes, then you are done</h2>
+    <p class="dim">In for four seconds, out for six seconds. Your heart rate is listening.</p>
+    <div class="breath" id="breath" aria-live="polite"><span id="bText">Ready</span></div>
+    <button type="button" class="btn" id="bBtn">Begin cooldown</button>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer>
+  <nav class="legal" aria-label="Legal">
+    <button type="button" class="link" data-open="terms">Terms of Service</button>
+    <button type="button" class="link" data-open="privacy">Privacy Policy</button>
+  </nav>
+  <div class="sig glass-obsidian" id="sig">
+    <p class="by">Made by avneetkumar.corporate | avneetkumarindia | Avneet.kumar</p>
+    <p class="yr">&copy; <span id="yr"></span></p>
+    <p class="whisper" id="whisper"></p>
+  </div>
+</footer>
+
+<!-- Milestone & Status Warm Amber Glass Toast -->
+<div class="toast glass-amber" id="toast" role="status" aria-live="polite">
+  <div class="toast-badge" id="toastIcon">&#9733;</div>
+  <div>
+    <strong id="toastTitle" style="display:block;font-size:.94rem">Milestone</strong>
+    <span id="toastBody" class="dim" style="font-size:.83rem">Keep moving forward.</span>
+  </div>
+</div>
+
+<!-- Finish & Save Celebration Crystal Modal -->
+<dialog id="victory" class="glass-crystal" aria-labelledby="vt">
+  <div class="dh">
+    <h3 id="vt">Run Saved</h3>
+    <button type="button" class="btn ghost sm" data-close>Close</button>
+  </div>
+  <div class="db">
+    <div class="victory-hero glass-amber">
+      <p style="font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--sun);font-weight:700">Run Complete</p>
+      <h2 style="margin-top:4px">Every kilometre earned is yours.</h2>
+      <p class="dim" style="margin-top:4px">Your session has been added to Your log and Personal Bests.</p>
+      <div class="pb-banner" id="vPbBanner" hidden>NEW PERSONAL BEST!</div>
+    </div>
+    <div class="v-grid">
+      <div class="v-cell"><span>Duration</span><b id="vTime">00:00</b></div>
+      <div class="v-cell"><span>GPS Distance</span><b id="vDist">0.00 km</b></div>
+      <div class="v-cell"><span>Avg Pace</span><b id="vPace">--:-- /km</b></div>
+      <div class="v-cell"><span>Avg Speed</span><b id="vSpeed">0.0 km/h</b></div>
+      <div class="v-cell"><span>Calories</span><b id="vCal">0 kcal</b></div>
+      <div class="v-cell"><span>Milestones</span><b id="vMs">0 / 4</b></div>
+    </div>
+    <div class="cue-strip glass-seafoam" style="margin-bottom:16px">
+      <b>Recovery Reminder:</b>
+      <span>Walk slowly for 2 minutes, drink water, and stretch calves &amp; quads before sitting down.</span>
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" class="btn ghost" id="vCooldownBtn">Start 4-6 Cooldown</button>
+      <button type="button" class="btn" data-close>Continue</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Terms of Service -->
+<dialog id="terms" class="glass-crystal" aria-labelledby="tt">
+  <div class="dh"><h3 id="tt">Terms of Service</h3><button type="button" class="btn ghost sm" data-close>Close</button></div>
+  <div class="db">
+    <h4>What this is</h4><p>First Light Run is a free running timer, GPS tracker, route planner, and run log. It requires no accounts and has no paid features.</p>
+    <h4>Not medical advice</h4><p>Consult a doctor before starting or changing an exercise routine. Stop immediately if you feel pain, dizziness, or chest tightness.</p>
+    <h4>Your safety</h4><p>You run at your own risk. Obey traffic laws, stay visible in low light, and watch your footing near roads and water.</p>
+    <h4>Maps &amp; GPS</h4><p>Routes come from Google Maps and GPS accuracy depends on your device and sky view. Always check the path yourself.</p>
+    <h4>No warranty</h4><p>Provided as-is without warranties of any kind.</p>
+  </div>
+</dialog>
+
+<!-- Privacy Policy -->
+<dialog id="privacy" class="glass-crystal" aria-labelledby="pt">
+  <div class="dh"><h3 id="pt">Privacy Policy</h3><button type="button" class="btn ghost sm" data-close>Close</button></div>
+  <div class="db">
+    <h4>Local storage only</h4><p>Your saved runs, personal bests, and body weight setting stay strictly in your browser's localStorage. Nothing is uploaded to any server.</p>
+    <h4>Location</h4><p>When you enable Live GPS or use current location, coordinates are used locally to measure real distance and sent to Google Maps only when loading or centering the map.</p>
+    <h4>No tracking</h4><p>No cookies, no analytics scripts, and no ads.</p>
+  </div>
+</dialog>
+
+<!-- Source Code Viewer -->
+<dialog id="src" class="glass-crystal" aria-labelledby="st">
+  <div class="dh"><h3 id="st">Source Code Viewer</h3><button type="button" class="btn ghost sm" data-close aria-label="Close source viewer">Close</button></div>
+  <div class="db">
+    <dl class="stats">
+      <div><dt>Total lines</dt><dd id="sTot">0</dd></div>
+      <div><dt>Code lines, no comments</dt><dd id="sCode">0</dd></div>
+      <div><dt>Comment lines</dt><dd id="sCom">0</dd></div>
+      <div><dt>Empty lines</dt><dd id="sBl">0</dd></div>
+    </dl>
+    <div class="tools">
+      <button type="button" class="btn sm" id="copy">Copy Code</button>
+      <button type="button" class="btn ghost sm" id="dl">Download Code</button>
+      <button type="button" class="btn ghost sm" id="tgl" aria-pressed="false">Hide comments</button>
+      <span id="say" role="status"></span>
+    </div>
+    <div class="code" id="code" tabindex="0" role="region" aria-label="Page source code"></div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* Snapshot clean HTML source before runtime DOM updates */
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ==========================================================================
+   1. SPRING-DAMPER PHYSICS ENGINE (Hooke's Law + Velocity Damping)
+      F = -k * (x - target) - c * v
+   ========================================================================== */
+const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+class Spring2D {
+  constructor(stiffness = 140, damping = 18) {
+    this.k = stiffness;
+    this.c = damping;
+    this.x = 0; this.y = 0;
+    this.vx = 0; this.vy = 0;
+    this.tx = 0; this.ty = 0;
+  }
+  step(dt) {
+    const ax = -this.k * (this.x - this.tx) - this.c * this.vx;
+    const ay = -this.k * (this.y - this.ty) - this.c * this.vy;
+    this.vx += ax * dt;
+    this.vy += ay * dt;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+  }
+}
+
+const tiltInstances = [];
+if (!prefersReduced) {
+  $$('[data-tilt]').forEach(el => {
+    const spring = new Spring2D(150, 19);
+    const state = {el, spring, active: false};
+    el.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const r = el.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      spring.tx = Math.max(-1, Math.min(1, nx));
+      spring.ty = Math.max(-1, Math.min(1, ny));
+      el.style.setProperty('--gx', `${(e.clientX - r.left).toFixed(1)}px`);
+      el.style.setProperty('--gy', `${(e.clientY - r.top).toFixed(1)}px`);
+      el.style.setProperty('--go', '1');
+      state.active = true;
+    });
+    el.addEventListener('pointerleave', () => {
+      spring.tx = 0;
+      spring.ty = 0;
+      el.style.setProperty('--go', '0');
+    });
+    tiltInstances.push(state);
+  });
+}
+
+/* Smooth spring progress ring interpolation + scroll bar physics */
+const ringSpring = new Spring2D(110, 18);
+const scrollSpring = new Spring2D(130, 20);
+let lastFrameTs = performance.now();
+
+function physicsLoop(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+  lastFrameTs = now;
+
+  ringSpring.step(dt);
+  $('#ring').style.setProperty('--v', ringSpring.x.toFixed(2));
+
+  scrollSpring.step(dt);
+  document.documentElement.style.setProperty('--p', scrollSpring.x.toFixed(4));
+
+  for (let i = 0; i < tiltInstances.length; i++) {
+    const item = tiltInstances[i];
+    item.spring.step(dt);
+    const rx = (-item.spring.y * 2.4).toFixed(3);
+    const ry = (item.spring.x * 2.4).toFixed(3);
+    item.el.style.setProperty('--rx', `${rx}deg`);
+    item.el.style.setProperty('--ry', `${ry}deg`);
+  }
+
+  requestAnimationFrame(physicsLoop);
+}
+requestAnimationFrame(physicsLoop);
+
+/* ==========================================================================
+   2. MOTIVATIONAL COACH & HYDRATION/FORM CARE LINES
+   ========================================================================== */
+const TAGS = {
+  idle: 'Before You Start',
+  start: 'Opening Minutes',
+  mid: 'Steady Middle',
+  hard: 'Deep Effort',
+  end: 'Final Push',
+  rest: 'Paused',
+  done: 'Finished'
+};
+
+const MSG = {
+  idle: [
+    "You can stop. Nobody is forcing you. But remember why you started.",
+    "Your comfort zone is waiting. Your stronger self is somewhere ahead.",
+    "Don't run to impress anyone. Run because you owe yourself a better version of you.",
+    "Nobody will check if you skip today. That is why showing up matters."
+  ],
+  start: [
+    "Don't run to impress anyone. Run because you owe yourself a better version of you.",
+    "Easy opening stride. Let your legs wake up around Sukhna Lake.",
+    "Your comfort zone is waiting. Your stronger self is somewhere ahead."
+  ],
+  mid: [
+    "Your comfort zone is waiting. Your stronger self is somewhere ahead.",
+    "This quiet middle is where real stamina is built. Hold your rhythm.",
+    "You can stop. Nobody is forcing you. But remember why you started."
+  ],
+  hard: [
+    "Your legs may be tired, but don't let your excuses finish before you do.",
+    "One more minute. That's all you need to prove to yourself.",
+    "Tired is a feeling. Stopping is a choice. Keep moving."
+  ],
+  end: [
+    "One more minute. That's all you need to prove to yourself.",
+    "Your legs may be tired, but don't let your excuses finish before you do.",
+    "Finish honest and steady. You are closer to done than to starting."
+  ],
+  rest: [
+    "Paused. Keep walking lightly if you can—don't let your legs stiffen up."
+  ],
+  done: [
+    "Finished. Walk slowly, sip water, and take in what you just completed."
+  ]
+};
+
+const CARE = [
+  {b: "Hydration & Form:", t: "Sip water if your mouth feels dry. Keep shoulders relaxed and jaw loose."},
+  {b: "Breathing Rhythm:", t: "Breathe steadily through nose or mouth—three steps in, three steps out."},
+  {b: "Posture Check:", t: "Stand tall over your hips and look ahead on the trail rather than down."},
+  {b: "Footstrike & Pace:", t: "Short, quiet steps beat heavy overstriding every single time."}
+];
+
+let quoteOffset = 0;
+let lastQuoteKey = '';
+
+function setCoach(text, tagKey, careObj) {
+  const box = $('#nBox');
+  box.classList.remove('pulse');
+  void box.offsetWidth;
+  $('#nText').textContent = text;
+  $('#nTag').textContent = TAGS[tagKey] || 'Coach';
+  $('#phaseBadge').textContent = tagKey === 'idle' ? 'READY' : tagKey.toUpperCase();
+  $('#cueLabel').textContent = careObj.b + ' ';
+  $('#nCare').textContent = careObj.t;
+  box.classList.add('pulse');
+}
+
+function updateCoach(sec, distKm) {
+  const ratio = goalMode === 'time'
+    ? (sec / goalSec)
+    : (distKm > 0 ? distKm / goalKm : sec / (goalKm * 360));
+
+  const phase = sec === 0 ? 'idle'
+    : done ? 'done'
+    : !t0 ? 'rest'
+    : ratio < 0.18 ? 'start'
+    : ratio < 0.60 ? 'mid'
+    : ratio < 0.85 ? 'hard'
+    : 'end';
+
+  const slot = phase === 'idle' ? Math.floor(Date.now() / 14000) : Math.floor(sec / 35);
+  const idx = slot + quoteOffset;
+  const key = phase + ':' + idx;
+  if (key === lastQuoteKey) return;
+  lastQuoteKey = key;
+
+  const list = MSG[phase];
+  const line = list[Math.abs(idx) % list.length];
+  const care = phase === 'idle'
+    ? {b: "Before You Step Out:", t: "Drink a glass of water and warm up with two minutes of easy walking."}
+    : phase === 'done'
+    ? {b: "Cool Down:", t: "Walk until your breathing settles, then hydrate and stretch."}
+    : CARE[Math.floor(sec / 80) % CARE.length];
+
+  setCoach(line, phase, care);
+}
+
+$('#nextQuote').onclick = () => {
+  quoteOffset++;
+  lastQuoteKey = '';
+  updateCoach(elapsed(), gpsKm);
+};
+
+/* ==========================================================================
+   3. TOAST HELPER
+   ========================================================================== */
+let toastTid = 0;
+function toast(title, body, icon = '\u2605') {
+  $('#toastTitle').textContent = title;
+  $('#toastBody').textContent = body;
+  $('#toastIcon').textContent = icon;
+  const el = $('#toast');
+  el.classList.add('show');
+  clearTimeout(toastTid);
+  toastTid = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+/* ==========================================================================
+   4. GEODESIC WGS84 GPS ENGINE & ACCURACY-WEIGHTED EMA KINEMATICS
+   ========================================================================== */
+let watchId = null;
+let gpsOn = false;
+let lastFix = null;
+let latestPos = null;
+let gpsKm = 0;
+let emaSpeedKmh = 0;
+let acceptedFixes = 0;
+const speedSamples = [];
+let deniedNotified = false;
+
+/* WGS84 Mean Earth Radius in metres */
+const EARTH_R_M = 6371000;
+
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const rad = d => d * Math.PI / 180;
+  const phi1 = rad(lat1), phi2 = rad(lat2);
+  const dPhi = rad(lat2 - lat1);
+  const dLam = rad(lon2 - lon1);
+  const sinPhi = Math.sin(dPhi * 0.5);
+  const sinLam = Math.sin(dLam * 0.5);
+  const a = sinPhi * sinPhi + Math.cos(phi1) * Math.cos(phi2) * sinLam * sinLam;
+  return EARTH_R_M * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function renderSparkline() {
+  const poly = $('#sparkLine');
+  if (speedSamples.length < 2) {
+    poly.setAttribute('points', '0,28 240,28');
+    return;
+  }
+  const maxV = Math.max(12, ...speedSamples);
+  const pts = speedSamples.map((v, i) => {
+    const x = (i / (speedSamples.length - 1)) * 240;
+    const y = 30 - (Math.min(v, maxV) / maxV) * 24;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  poly.setAttribute('points', pts);
+}
+
+function setGpsStatus(modeClass, pillText, detailText) {
+  const pill = $('#gpsPill');
+  pill.className = 'gps-pill' + (modeClass ? ' ' + modeClass : '');
+  $('#gpsPillTxt').textContent = pillText;
+  $('#gpsDetailStatus').textContent = detailText;
+  $('#gpsToggle').setAttribute('aria-pressed', gpsOn);
+  $('#gpsToggle').textContent = gpsOn ? 'GPS Live' : 'Enable Live GPS';
+}
+
+function handleGpsSuccess(pos) {
+  const {latitude, longitude, accuracy, speed: nativeSpeedMs} = pos.coords;
+  const ts = pos.timestamp || Date.now();
+  latestPos = {lat: latitude, lon: longitude, acc: accuracy};
+
+  const accInt = Math.round(accuracy);
+  setGpsStatus('live', `GPS Live (\u00b1${accInt}m)`, `Active signal (\u00b1${accInt} m accuracy)`);
+  $('#gpsAccLabel').textContent = `GPS live \u2022 \u00b1${accInt} m`;
+  $('#gpsCoordWrap').hidden = false;
+  $('#gpsAccWrap').hidden = false;
+  $('#copyCoords').hidden = false;
+  $('#gpsCoords').textContent = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+  $('#gpsAccVal').textContent = `\u00b1${accInt} m`;
+  $('#boxDist').classList.add('active');
+
+  /* Reject low-precision fixes (>35 m) to prevent drift */
+  if (accuracy > 35) {
+    $('#mDistSub').textContent = `accuracy \u00b1${accInt}m (waiting <35m)`;
+    return;
+  }
+
+  if (t0 && !done) {
+    if (lastFix) {
+      const dMeters = haversineMeters(lastFix.lat, lastFix.lon, latitude, longitude);
+      const dtSec = Math.max(0.5, (ts - lastFix.ts) / 1000);
+      const instMs = (typeof nativeSpeedMs === 'number' && isFinite(nativeSpeedMs) && nativeSpeedMs >= 0)
+        ? nativeSpeedMs
+        : (dMeters / dtSec);
+
+      /* Filter stationary noise (<3 m) and non-human GPS jumps (>12 m/s = 43.2 km/h) */
+      if (dMeters >= 3.0 && instMs <= 12.0) {
+        gpsKm += dMeters / 1000;
+        acceptedFixes++;
+        /* Accuracy-weighted Exponential Moving Average (EMA) */
+        const weight = Math.max(0.2, Math.min(0.65, 10 / Math.max(5, accuracy)));
+        const instKmh = instMs * 3.6;
+        emaSpeedKmh = emaSpeedKmh === 0 ? instKmh : (weight * instKmh + (1 - weight) * emaSpeedKmh);
+        speedSamples.push(emaSpeedKmh);
+        if (speedSamples.length > 36) speedSamples.shift();
+
+        $('#emaSpeedVal').textContent = `${emaSpeedKmh.toFixed(1)} km/h`;
+        $('#fixesCount').textContent = `${acceptedFixes} pts`;
+        renderSparkline();
+
+        lastFix = {lat: latitude, lon: longitude, ts, acc: accuracy};
+        checkMilestones();
+      }
+    } else {
+      lastFix = {lat: latitude, lon: longitude, ts, acc: accuracy};
+    }
+  } else {
+    lastFix = {lat: latitude, lon: longitude, ts, acc: accuracy};
+  }
+}
+
+function handleGpsError(err) {
+  let detail = 'Location unavailable.';
+  if (err.code === 1) {
+    detail = 'Location permission denied. Timer and route map still work.';
+    stopGps(false);
+    setGpsStatus('err', 'GPS Off', detail);
+    if (!deniedNotified) {
+      deniedNotified = true;
+      toast('GPS Permission Off', 'Allow location access to measure real distance and pace.', '!');
+    }
+    return;
+  } else if (err.code === 2) {
+    detail = 'Position unavailable. Move outdoors for stronger signal.';
+  } else if (err.code === 3) {
+    detail = 'GPS lookup timed out. Keep moving or retry.';
+  }
+  setGpsStatus('err', 'GPS Off', detail);
+  $('#gpsAccLabel').textContent = 'GPS off \u2022 timer ready';
+}
+
+function startGps(quiet = false) {
+  if (!('geolocation' in navigator)) {
+    setGpsStatus('err', 'GPS Off', 'Geolocation is not supported by this browser.');
+    return;
+  }
+  if (watchId !== null) return;
+  gpsOn = true;
+  setGpsStatus('wait', 'GPS Locating...', 'Requesting GPS coordinates...');
+  $('#gpsAccLabel').textContent = 'Acquiring GPS...';
+
+  try {
+    watchId = navigator.geolocation.watchPosition(handleGpsSuccess, handleGpsError, {
+      enableHighAccuracy: true,
+      maximumAge: 2000,
+      timeout: 12000
+    });
+    if (!quiet) toast('Live GPS Requested', 'Grant location permission for real distance & pace.', '\u25ce');
+  } catch (_) {
+    gpsOn = false;
+    setGpsStatus('err', 'GPS Off', 'Could not start GPS watcher.');
+  }
+}
+
+function stopGps(resetPill = true) {
+  if (watchId !== null && 'geolocation' in navigator) {
+    try { navigator.geolocation.clearWatch(watchId); } catch (_) {}
+    watchId = null;
+  }
+  gpsOn = false;
+  lastFix = null;
+  if (resetPill) {
+    setGpsStatus('', 'GPS Standby', 'Standby (tap Enable Live GPS to track movement)');
+    $('#gpsAccLabel').textContent = 'GPS standby \u2022 timer ready';
+  }
+}
+
+$('#gpsToggle').onclick = () => {
+  if (gpsOn) stopGps(true);
+  else startGps(false);
+};
+
+$('#copyCoords').onclick = () => {
+  if (!latestPos) return;
+  const txt = `${latestPos.lat.toFixed(6)}, ${latestPos.lon.toFixed(6)}`;
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(ta); ta.select();
+  try { document.execCommand('copy'); toast('Coordinates Copied', txt, '\u2713'); } catch (_) {}
+  ta.remove();
+};
+
+/* ==========================================================================
+   5. TIMER, ACSM METABOLIC ENERGY MATH & MILESTONES
+   ========================================================================== */
+let goalMode = 'time'; // 'time' | 'dist'
+let goalSec = 1200;
+let goalKm = 5;
+let acc = 0, t0 = 0, done = false, wakeLock = null;
+const milestonesHit = new Set();
+
+const ring = $('#ring'), go = $('#go'), fin = $('#fin');
+const elapsed = () => acc + (t0 ? (Date.now() - t0) / 1000 : 0);
+
+function fmtClock(s) {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
+    : `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+function fmtPace(sec, km) {
+  if (km < 0.03 || sec < 5) return '--:--';
+  const pSec = sec / km;
+  if (!isFinite(pSec) || pSec > 1800) return '--:--';
+  return `${Math.floor(pSec / 60)}:${String(Math.floor(pSec % 60)).padStart(2, '0')}`;
+}
+
+/* ACSM Running Oxygen Uptake Equation:
+   VO2 (mL/kg/min) = 3.5 + 0.2 * v(m/min)
+   kcal/min = (VO2 * mass_kg / 1000) * 5.0 */
+function calcAcsmKcal(sec, km, kg) {
+  if (sec < 3) return 0;
+  const mins = sec / 60;
+  if (km >= 0.03) {
+    const speedMPerMin = (km * 1000) / mins;
+    const vo2 = 3.5 + 0.2 * speedMPerMin;
+    return Math.round(((vo2 * kg) / 1000) * 5.0 * mins);
+  }
+  /* Baseline active cadence estimate when GPS is off (~7.5 METs) */
+  return Math.round(((7.5 * 3.5 * kg) / 1000) * 5.0 * mins);
+}
+
+function checkMilestones() {
+  const list = [
+    {km: 0.5, lbl: '500 m', msg: '500 m reached. You are moving.'},
+    {km: 1,   lbl: '1 km',  msg: '1.00 km completed. One more kilometre earned.'},
+    {km: 2,   lbl: '2 km',  msg: '2.00 km down. Rhythm locked in.'},
+    {km: 5,   lbl: '5 km',  msg: '5.00 km milestone unlocked!'}
+  ];
+  list.forEach(m => {
+    if (gpsKm >= m.km && !milestonesHit.has(m.km)) {
+      milestonesHit.add(m.km);
+      const cell = $(`[data-ms="${m.km}"]`);
+      if (cell) cell.classList.add('hit');
+      $('#msCount').textContent = `${milestonesHit.size} / 4 unlocked`;
+      toast(`${m.lbl} Milestone`, m.msg, '\u26a1');
+    }
+  });
+}
+
+function tick() {
+  const e = elapsed();
+  const kg = Math.max(30, Math.min(200, Number($('#userWeight').value) || 70));
+  $('#time').textContent = fmtClock(e);
+
+  const pct = goalMode === 'time'
+    ? Math.min(100, (e / goalSec) * 100)
+    : Math.min(100, (gpsKm / goalKm) * 100);
+  ringSpring.tx = pct;
+  $('#routeProgFill').style.width = `${pct.toFixed(1)}%`;
+  $('#routeProgLabel').textContent = `Goal progress: ${Math.round(pct)}%`;
+
+  $('#mDist').textContent = gpsKm.toFixed(2);
+  $('#mDistSub').textContent = gpsOn
+    ? (gpsKm > 0 ? 'km from live GPS' : 'km (move to record)')
+    : 'GPS standby';
+
+  const pace = fmtPace(e, gpsKm);
+  $('#mPace').textContent = pace;
+  $('#mPaceSub').textContent = pace === '--:--'
+    ? (gpsOn ? 'needs 30 m movement' : 'awaiting GPS movement')
+    : 'real GPS avg pace';
+  $('#boxPace').classList.toggle('active', pace !== '--:--');
+
+  const spd = (e >= 5 && gpsKm >= 0.03) ? (gpsKm / (e / 3600)) : 0;
+  $('#mSpeed').textContent = spd.toFixed(1);
+  $('#boxSpeed').classList.toggle('active', spd > 0);
+
+  $('#mCal').textContent = calcAcsmKcal(e, gpsKm, kg);
+  $('#mCalSub').textContent = `at ${kg} kg (ACSM)`;
+
+  fin.disabled = done || e < 5;
+  go.disabled = done;
+  updateCoach(e, gpsKm);
+}
+
+async function lockScreen() {
+  try {
+    if ('wakeLock' in navigator && navigator.wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (_) {}
+}
+function unlockScreen() {
+  try { if (wakeLock) wakeLock.release(); } catch (_) {}
+  wakeLock = null;
+}
+
+function syncButtons() {
+  go.textContent = t0 ? 'Pause' : acc > 0 ? 'Resume' : 'Start';
+  ring.classList.toggle('on', !!t0);
+  lastQuoteKey = '';
+  tick();
+}
+
+go.onclick = () => {
+  if (t0) {
+    acc = elapsed();
+    t0 = 0;
+    unlockScreen();
+  } else {
+    t0 = Date.now();
+    lockScreen();
+    if (!gpsOn && acc === 0) startGps(true);
+  }
+  syncButtons();
+};
+
+$('#rst').onclick = () => {
+  t0 = 0; acc = 0; done = false; gpsKm = 0; lastFix = null;
+  emaSpeedKmh = 0; acceptedFixes = 0; speedSamples.length = 0;
+  $('#emaSpeedVal').textContent = '0.0 km/h';
+  $('#fixesCount').textContent = '0 pts';
+  renderSparkline();
+  milestonesHit.clear();
+  $$('.ms-item').forEach(el => el.classList.remove('hit'));
+  $('#msCount').textContent = '0 / 4 unlocked';
+  unlockScreen();
+  syncButtons();
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && t0) lockScreen();
+});
+
+$('#modeTime').onclick = () => {
+  goalMode = 'time';
+  $('#modeTime').setAttribute('aria-pressed', 'true');
+  $('#modeDist').setAttribute('aria-pressed', 'false');
+  $('#timeGoals').hidden = false;
+  $('#distGoals').hidden = true;
+  $('#goalL').textContent = `Goal: ${Math.round(goalSec / 60)} min`;
+  tick();
+};
+
+$('#modeDist').onclick = () => {
+  goalMode = 'dist';
+  $('#modeDist').setAttribute('aria-pressed', 'true');
+  $('#modeTime').setAttribute('aria-pressed', 'false');
+  $('#distGoals').hidden = false;
+  $('#timeGoals').hidden = true;
+  $('#goalL').textContent = `Goal: ${goalKm} km`;
+  if (!gpsOn) startGps(false);
+  tick();
+};
+
+$$('[data-min]').forEach(b => b.onclick = () => {
+  goalSec = +b.dataset.min * 60;
+  $$('[data-min]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#goalL').textContent = `Goal: ${b.dataset.min} min`;
+  lastQuoteKey = '';
+  tick();
+});
+
+$$('[data-km]').forEach(b => b.onclick = () => {
+  goalKm = +b.dataset.km;
+  $$('[data-km]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#goalL').textContent = `Goal: ${b.dataset.km} km`;
+  lastQuoteKey = '';
+  tick();
+});
+
+/* ==========================================================================
+   6. PERSONAL BESTS, ACHIEVEMENTS & RUN LOG (localStorage)
+   ========================================================================== */
+const STORE_V2 = 'firstlight.runs.v2';
+const STORE_V1 = 'firstlight.log';
+const STORE_KG = 'firstlight.weight';
+
+try {
+  const savedKg = localStorage.getItem(STORE_KG);
+  if (savedKg && Number(savedKg) >= 30 && Number(savedKg) <= 200) $('#userWeight').value = savedKg;
+} catch (_) {}
+$('#userWeight').addEventListener('change', () => {
+  try { localStorage.setItem(STORE_KG, $('#userWeight').value); } catch (_) {}
+  tick();
+});
+
+function readRuns() {
+  try {
+    const v2 = JSON.parse(localStorage.getItem(STORE_V2));
+    if (Array.isArray(v2)) return v2.filter(r => r && isFinite(r.s) && isFinite(r.d));
+    const v1 = JSON.parse(localStorage.getItem(STORE_V1));
+    if (Array.isArray(v1)) {
+      return v1.filter(r => r && isFinite(r.s) && isFinite(r.d)).map(r => ({
+        d: r.d, s: r.s, km: 0, kcal: calcAcsmKcal(r.s, 0, 70), met: r.s >= (r.g || 1200)
+      }));
+    }
+  } catch (_) {}
+  return [];
+}
+
+function summarize(runs) {
+  let maxSec = 0, maxKm = 0, bestPace = Infinity, sumKm = 0, sumSec = 0;
+  runs.forEach(r => {
+    sumSec += r.s;
+    sumKm += (r.km || 0);
+    if (r.s > maxSec) maxSec = r.s;
+    if ((r.km || 0) > maxKm) maxKm = r.km;
+    if ((r.km || 0) >= 0.5 && r.s > 0) {
+      const p = r.s / r.km;
+      if (p < bestPace) bestPace = p;
+    }
+  });
+  return {maxSec, maxKm, bestPace, sumKm, sumSec, count: runs.length};
+}
+
+function renderRecords() {
+  const runs = readRuns();
+  const st = summarize(runs);
+
+  $('#pbTime').textContent = fmtClock(st.maxSec);
+  $('#pbTimeSub').textContent = st.maxSec > 0 ? 'Longest session time' : 'No runs recorded yet';
+  $('#pbDist').textContent = `${st.maxKm.toFixed(2)} km`;
+  $('#pbDistSub').textContent = st.maxKm > 0 ? 'Longest GPS run' : 'Enable GPS on your next run';
+
+  if (isFinite(st.bestPace)) {
+    $('#pbPace').textContent = `${Math.floor(st.bestPace / 60)}:${String(Math.floor(st.bestPace % 60)).padStart(2, '0')} /km`;
+    $('#pbPaceSub').textContent = 'Fastest pace (\u22650.5 km)';
+  } else {
+    $('#pbPace').textContent = '--:-- /km';
+    $('#pbPaceSub').textContent = 'Requires 500 m+ GPS track';
+  }
+
+  $('#pbTotal').textContent = `${st.sumKm.toFixed(2)} km`;
+  $('#pbTotalSub').textContent = `${st.count} ${st.count === 1 ? 'run' : 'runs'} \u2022 ${Math.round(st.sumSec / 60)} min`;
+
+  const badges = [
+    {t: 'First Step', d: 'Complete 1 run', ok: st.count >= 1},
+    {t: '1K Club', d: 'Run 1.00 km in one run', ok: st.maxKm >= 1},
+    {t: '5K Lake Loop', d: 'Run 5.00 km in one run', ok: st.maxKm >= 5},
+    {t: '30-Min Habit', d: 'Run 30+ minutes', ok: st.maxSec >= 1800},
+    {t: 'Consistent Five', d: 'Save 5 runs', ok: st.count >= 5}
+  ];
+  const bRow = $('#badgesRow');
+  bRow.textContent = '';
+  badges.forEach(b => {
+    const item = document.createElement('div');
+    item.className = 'badge-pill' + (b.ok ? ' unlocked' : '');
+    const ic = document.createElement('div');
+    ic.className = 'badge-icon';
+    ic.textContent = b.ok ? '\u2713' : '\u25cb';
+    const box = document.createElement('div');
+    const title = document.createElement('b');
+    title.textContent = b.t;
+    const desc = document.createElement('span');
+    desc.textContent = b.d;
+    box.append(title, desc);
+    item.append(ic, box);
+    bRow.append(item);
+  });
+
+  const ul = $('#runs');
+  ul.textContent = '';
+  $('#empty').hidden = runs.length > 0;
+  $('#clear').hidden = runs.length === 0;
+  $('#sum').textContent = runs.length
+    ? `${runs.length} ${runs.length === 1 ? 'run' : 'runs'} logged \u2022 ${Math.round(st.sumSec / 60)} min & ${st.sumKm.toFixed(2)} km total.`
+    : 'Saved locally in this browser.';
+
+  runs.forEach(r => {
+    const li = document.createElement('li');
+    const dt = document.createElement('span');
+    dt.textContent = new Date(r.d).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    const dur = document.createElement('b');
+    dur.textContent = fmtClock(r.s);
+    const dist = document.createElement('span');
+    dist.className = 'mono';
+    dist.textContent = (r.km && r.km > 0) ? `${r.km.toFixed(2)} km (${fmtPace(r.s, r.km)}/km)` : 'Timer run';
+    const kcal = document.createElement('span');
+    kcal.className = 'dim mono';
+    kcal.textContent = `${r.kcal || 0} kcal`;
+    const tag = document.createElement('span');
+    tag.className = 'pill-tag';
+    tag.textContent = r.met ? 'Goal met' : 'Saved';
+    li.append(dt, dur, dist, kcal, tag);
+    ul.append(li);
+  });
+}
+
+fin.onclick = () => {
+  const sec = Math.round(elapsed());
+  if (sec < 5) return;
+  acc = sec; t0 = 0; done = true;
+  unlockScreen();
+
+  const kg = Math.max(30, Math.min(200, Number($('#userWeight').value) || 70));
+  const km = Number(gpsKm.toFixed(3));
+  const kcal = calcAcsmKcal(sec, km, kg);
+  const spd = (sec >= 5 && km >= 0.03) ? (km / (sec / 3600)) : 0;
+  const met = goalMode === 'time' ? sec >= goalSec : km >= goalKm;
+
+  const prev = summarize(readRuns());
+  const isNewPb = (prev.count > 0 && sec > prev.maxSec) || (prev.maxKm > 0 && km > prev.maxKm);
+
+  const next = [{d: Date.now(), s: sec, km, kcal, met}, ...readRuns()].slice(0, 100);
+  try { localStorage.setItem(STORE_V2, JSON.stringify(next)); } catch (_) {}
+  renderRecords();
+  syncButtons();
+
+  $('#vTime').textContent = fmtClock(sec);
+  $('#vDist').textContent = `${km.toFixed(2)} km`;
+  $('#vPace').textContent = `${fmtPace(sec, km)} /km`;
+  $('#vSpeed').textContent = `${spd.toFixed(1)} km/h`;
+  $('#vCal').textContent = `${kcal} kcal`;
+  $('#vMs').textContent = `${milestonesHit.size} / 4`;
+  $('#vPbBanner').hidden = !isNewPb;
+
+  const dlg = $('#victory');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+};
+
+$('#vCooldownBtn').onclick = () => {
+  $('#victory').close();
+  $('#breath').scrollIntoView({behavior: 'smooth', block: 'center'});
+  if ($('#bBtn').textContent === 'Begin cooldown') $('#bBtn').click();
+};
+
+let armedClear = false, clearTid = 0;
+$('#clear').onclick = () => {
+  const btn = $('#clear');
+  if (!armedClear) {
+    armedClear = true;
+    btn.textContent = 'Tap again to clear';
+    clearTid = setTimeout(() => { armedClear = false; btn.textContent = 'Clear log'; }, 3500);
+    return;
+  }
+  clearTimeout(clearTid);
+  armedClear = false;
+  btn.textContent = 'Clear log';
+  try { localStorage.removeItem(STORE_V2); localStorage.removeItem(STORE_V1); } catch (_) {}
+  renderRecords();
+  toast('Log Cleared', 'All saved runs were removed from this browser.', '\u2713');
+};
+
+/* ==========================================================================
+   7. GOOGLE MAPS ROUTE PLANNER & LIVE GPS VIEW
+   ========================================================================== */
+const DEF_FROM = 'PRX6+38V Club Parking, Sector 1, Chandigarh, 160001';
+const DEF_TO = 'Sukhna Lake, Sector 1, Chandigarh, 160001';
+const TRAVEL = {w: 'walking', b: 'bicycling', d: 'driving'};
+let travelFlag = 'w';
+let layerFlag = 'm'; // 'm' = Map, 'k' = Satellite
+
+const fromEl = $('#from'), toEl = $('#to'), hintEl = $('#hint'), skelEl = $('#skel'), errEl = $('#err');
+const setHint = (msg, isBad) => { hintEl.textContent = msg; hintEl.className = 'hint' + (isBad ? ' bad' : ''); };
+const setMapErr = show => { errEl.hidden = !show; if (show) skelEl.hidden = true; };
+
+function loadMap(centerQuery = null) {
+  const a = fromEl.value.trim();
+  const b = toEl.value.trim();
+  fromEl.setAttribute('aria-invalid', !a);
+  toEl.setAttribute('aria-invalid', !b);
+
+  if (!centerQuery && (!a || !b)) {
+    setHint('Enter both a start and destination, then press Update route.', true);
+    return;
+  }
+  if (!navigator.onLine) { setMapErr(true); return; }
+
+  setMapErr(false);
+  skelEl.hidden = false;
+
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('allowfullscreen', '');
+  iframe.referrerPolicy = 'no-referrer-when-downgrade';
+  iframe.onload = () => { skelEl.hidden = true; };
+
+  if (centerQuery) {
+    iframe.title = 'Live GPS position on map';
+    iframe.src = 'https://maps.google.com/maps?' + new URLSearchParams({
+      q: centerQuery,
+      z: '16',
+      t: layerFlag,
+      output: 'embed'
+    });
+    setHint('Centered on your live GPS coordinates. Press Update route anytime to restore directions.');
+  } else {
+    iframe.title = `Route map from ${a} to ${b}`;
+    iframe.src = 'https://maps.google.com/maps?' + new URLSearchParams({
+      saddr: a,
+      daddr: b,
+      dirflg: travelFlag,
+      t: layerFlag,
+      output: 'embed'
+    });
+    setHint('Drag to pan, zoom freely, or toggle Map / Satellite view.');
+  }
+
+  $('#frame').replaceChildren(iframe);
+}
+
+$('#plan').onsubmit = e => { e.preventDefault(); loadMap(); };
+$('#swap').onclick = () => { [fromEl.value, toEl.value] = [toEl.value, fromEl.value]; loadMap(); };
+$('#retry').onclick = () => loadMap();
+$('#resetDefaultRoute').onclick = () => { fromEl.value = DEF_FROM; toEl.value = DEF_TO; loadMap(); };
+
+$$('[data-m]').forEach(btn => btn.onclick = () => {
+  travelFlag = btn.dataset.m;
+  $$('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === btn));
+  loadMap();
+});
+
+$$('[data-layer]').forEach(btn => btn.onclick = () => {
+  layerFlag = btn.dataset.layer;
+  $$('[data-layer]').forEach(x => x.setAttribute('aria-pressed', x === btn));
+  loadMap();
+});
+
+$('#here').onclick = () => {
+  if (latestPos) {
+    fromEl.value = `${latestPos.lat.toFixed(5)}, ${latestPos.lon.toFixed(5)}`;
+    loadMap();
+    return;
+  }
+  if (!('geolocation' in navigator)) {
+    setHint('Your browser cannot share location. Type a starting place instead.', true);
+    return;
+  }
+  setHint('Finding your current location...');
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      latestPos = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy};
+      fromEl.value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`;
+      loadMap();
+    },
+    () => setHint('Location permission blocked or timed out. Type a starting place above.', true),
+    {enableHighAccuracy: true, timeout: 10000}
+  );
+};
+
+$('#centerGpsBtn').onclick = () => {
+  if (latestPos) {
+    loadMap(`${latestPos.lat.toFixed(6)},${latestPos.lon.toFixed(6)}`);
+    return;
+  }
+  if (!('geolocation' in navigator)) {
+    setHint('Geolocation is unavailable in this browser.', true);
+    return;
+  }
+  setHint('Acquiring GPS fix to center map...');
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      latestPos = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy};
+      startGps(true);
+      loadMap(`${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`);
+    },
+    () => setHint('Unable to get GPS location. Check location permissions.', true),
+    {enableHighAccuracy: true, timeout: 10000}
+  );
+};
+
+$('#open').onclick = () => {
+  const url = 'https://www.google.com/maps/dir/?' + new URLSearchParams({
+    api: 1,
+    origin: fromEl.value.trim(),
+    destination: toEl.value.trim(),
+    travelmode: TRAVEL[travelFlag]
+  });
+  window.open(url, '_blank', 'noopener');
+};
+
+addEventListener('online', () => loadMap());
+addEventListener('offline', () => setMapErr(true));
+
+/* ==========================================================================
+   8. COOLDOWN 4s IN / 6s OUT BREATHING
+   ========================================================================== */
+let breathTid = 0;
+function runBreathCycle() {
+  $('#bText').textContent = 'Breathe in (4s)';
+  breathTid = setTimeout(() => {
+    $('#bText').textContent = 'Breathe out (6s)';
+    breathTid = setTimeout(runBreathCycle, 6000);
+  }, 4000);
+}
+$('#bBtn').onclick = () => {
+  const circle = $('#breath');
+  circle.classList.remove('on');
+  void circle.offsetWidth;
+  clearTimeout(breathTid);
+  const starting = $('#bBtn').textContent === 'Begin cooldown';
+  circle.classList.toggle('on', starting);
+  $('#bBtn').textContent = starting ? 'Stop' : 'Begin cooldown';
+  if (starting) runBreathCycle();
+  else $('#bText').textContent = 'Ready';
+};
+
+/* ==========================================================================
+   9. SOURCE CODE VIEWER & DIALOGS
+   ========================================================================== */
+let parsedRows = null;
+let hideCom = false;
+
+function classifyLines(srcText) {
+  let inBlock = false;
+  return srcText.split('\n').map(line => {
+    const trim = line.trim();
+    if (!trim) return {line, k: 'b'};
+    if (inBlock) {
+      if (trim.includes('-->') || trim.includes('*/')) inBlock = false;
+      return {line, k: 'c'};
+    }
+    if (trim.startsWith('//')) return {line, k: 'c'};
+    if (trim.startsWith('<!--') || trim.startsWith('/*')) {
+      if (!(trim.includes('-->') || trim.includes('*/'))) inBlock = true;
+      return {line, k: 'c'};
+    }
+    return {line, k: 'x'};
+  });
+}
+
+function drawSourceViewer() {
+  parsedRows = parsedRows || classifyLines(SRC);
+  const counts = {b: 0, c: 0, x: 0};
+  parsedRows.forEach(r => counts[r.k]++);
+  $('#sTot').textContent = parsedRows.length;
+  $('#sCode').textContent = counts.x;
+  $('#sCom').textContent = counts.c;
+  $('#sBl').textContent = counts.b;
+
+  const frag = document.createDocumentFragment();
+  parsedRows.forEach((r, idx) => {
+    if (hideCom && r.k === 'c') return;
+    const row = document.createElement('div');
+    row.dataset.n = idx + 1;
+    row.className = r.k;
+    row.textContent = r.line || ' ';
+    frag.append(row);
+  });
+  $('#code').replaceChildren(frag);
+}
+
+const sayStatus = msg => { $('#say').textContent = msg; setTimeout(() => $('#say').textContent = '', 2500); };
+
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(SRC);
+    sayStatus('Copied successfully!');
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = SRC; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (__) {}
+    ta.remove();
+    sayStatus(ok ? 'Copied successfully!' : 'Copy failed. Select and copy manually.');
+  }
+};
+
+$('#dl').onclick = () => {
+  const url = URL.createObjectURL(new Blob([SRC], {type: 'text/html'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'first-light-run.html';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  sayStatus('Download started.');
+};
+
+$('#tgl').onclick = e => {
+  hideCom = !hideCom;
+  e.currentTarget.setAttribute('aria-pressed', hideCom);
+  e.currentTarget.textContent = hideCom ? 'Show comments' : 'Hide comments';
+  drawSourceViewer();
+};
+
+$$('[data-open]').forEach(btn => btn.onclick = () => {
+  const dlg = $('#' + btn.dataset.open);
+  if (!dlg) return;
+  if (btn.dataset.open === 'src') drawSourceViewer();
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+});
+$$('[data-close]').forEach(btn => btn.onclick = () => {
+  const dlg = btn.closest('dialog');
+  if (dlg) dlg.close();
+});
+$$('dialog').forEach(dlg => dlg.addEventListener('click', e => {
+  if (e.target === dlg) dlg.close();
+}));
+
+/* ==========================================================================
+   10. INERTIAL SCROLL PROGRESS, SIGNATURE GLOW & STARTUP
+   ========================================================================== */
+addEventListener('scroll', () => {
+  const maxScroll = document.documentElement.scrollHeight - innerHeight;
+  scrollSpring.tx = maxScroll > 0 ? scrollY / maxScroll : 0;
+}, {passive: true});
+
+$('#yr').textContent = new Date().getFullYear();
+const WHISPERS = [
+  "Some things are built to function. This was built to feel.",
+  "Not everything here is visible, but it is all intentional.",
+  "If you noticed this, you already understand the difference.",
+  "Crafted in silence, but it speaks when it matters.",
+  "Most will scroll past. A few will feel it.",
+  "This is not design. This is presence."
+];
+$('#whisper').textContent = WHISPERS[Math.floor(Math.random() * WHISPERS.length)];
+
+const sig = $('#sig');
+sig.addEventListener('pointermove', e => {
+  const r = sig.getBoundingClientRect();
+  sig.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  sig.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+
+renderRecords();
+loadMap();
+tick();
+setInterval(tick, 250);
+})();
+</script>
+</body>
+</html>
